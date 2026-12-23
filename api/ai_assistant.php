@@ -60,5 +60,5 @@ if (!$event) {
 
 echo json_encode([
     'answer' => ai_answer_question($event, $question),
-    'source' => ai_is_live() ? 'ai' : 'stub',
+    'source' => ai_last_source(),
 ]);

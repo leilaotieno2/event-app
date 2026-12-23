@@ -54,5 +54,5 @@ $description = ai_generate_description($title, $category, $location, $dateHuman,
 
 echo json_encode([
     'description' => $description,
-    'source' => ai_is_live() ? 'ai' : 'stub',
+    'source' => ai_last_source(),
 ]);
