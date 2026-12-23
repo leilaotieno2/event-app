@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         colors="true">
+    <testsuites>
+        <testsuite name="EventReg">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <!-- Tests always run the AI features in stub mode: no network, no cost -->
+        <env name="AI_API_KEY" value="" force="true"/>
+        <env name="DB_DRIVER" value="sqlite" force="true"/>
+    </php>
+</phpunit>
