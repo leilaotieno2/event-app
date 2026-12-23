@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ["8.2", "8.3"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_sqlite, curl, mbstring
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - name: Syntax check every PHP file
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null
+      - run: vendor/bin/phpunit
+      - name: Seed the demo database and serve the home page
+        run: |
+          cp .env.example .env
+          php sql/seed_sqlite.php
+          php -S 127.0.0.1:8000 > /tmp/server.log 2>&1 &
+          sleep 1
+          curl -fsS http://127.0.0.1:8000/index.php | grep -q "Tech Symposium"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t eventreg .

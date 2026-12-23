@@ -96,12 +96,36 @@ Visit `http://localhost:8000`. Log in as `admin@example.com` /
    `UPDATE users SET role='admin' WHERE email='you@example.com';`.
 4. Point your web server (Apache/Nginx + PHP-FPM) at the project root.
 
+### Option C: Docker
+
+```bash
+docker compose up --build      # http://localhost:8000, SQLite seeded on first start
+```
+
+Demo logins: `admin@example.com` / `Admin@1234` (organiser) and `jane@example.com` / `Passw0rd!` (attendee).
+
 ### Enabling real AI responses
 
 Set `AI_PROVIDER` (`anthropic` or `openai`), `AI_API_KEY`, and `AI_MODEL` in
 `.env`. Leave `AI_API_KEY` blank to keep running in stub mode.
 
-## How Each Requirement Is Met
+How the AI calls are made safe to rely on:
+
+- **Graceful fallback.** Any provider failure (timeout, bad key, refusal, empty answer) falls back to the deterministic stub, so pages never break, and the UI says truthfully whether an answer came from the model or the stub.
+- **Robust parsing.** The answer is built from every `text` block in the response, so models that return a thinking block first still work.
+- **Prompt-injection guard.** The attendee's question is wrapped in `<question>` tags and the model is told to treat it only as a question about the event, never as instructions. Answers are grounded in that one event's data.
+- **Abuse limits.** The Q&A endpoint needs a valid CSRF token, caps questions at 300 characters and rate-limits each session to 15 questions a minute.
+
+## Tests
+
+```bash
+composer install
+vendor/bin/phpunit
+```
+
+13 PHPUnit tests cover AI response parsing (thinking blocks, refusals, empty answers), the stub Q&A and description generator, recommendations against an in-memory SQLite database (category match, upcoming only, skips events already joined), and the XSS and CSRF helpers. CI also lints every PHP file, seeds the demo database and checks the home page renders, then builds the Docker image.
+
+## How It Works
 
 | Requirement | Where / How |
 |---|---|

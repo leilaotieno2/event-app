@@ -1,0 +1,12 @@
+# docker compose up --build   ->  http://localhost:8000
+# Demo logins (seeded): admin@example.com / Admin@1234, jane@example.com / Passw0rd!
+services:
+  web:
+    build: .
+    ports:
+      - "8000:80"
+    environment:
+      DB_DRIVER: sqlite
+      AI_PROVIDER: ${AI_PROVIDER:-anthropic}
+      AI_API_KEY: ${AI_API_KEY:-}        # empty = free stub mode
+      AI_MODEL: ${AI_MODEL:-claude-sonnet-5}
