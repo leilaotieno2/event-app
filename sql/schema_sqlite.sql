@@ -1,7 +1,7 @@
 -- ============================================================
 -- SQLite equivalent of schema.sql, for local demo/testing only
--- (no MySQL server required). The graded submission uses
--- sql/schema.sql against MySQL/MariaDB.
+-- (no MySQL server required). Production uses sql/schema.sql
+-- against MySQL/MariaDB.
 -- ============================================================
 
 CREATE TABLE users (
